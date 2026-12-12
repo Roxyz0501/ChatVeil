@@ -1,0 +1,19 @@
+<Project Sdk="Dalamud.NET.Sdk/15.0.0">
+  <PropertyGroup>
+    <TargetFramework>net10.0-windows</TargetFramework>
+    <UseWindowsForms>true</UseWindowsForms>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Version>1.0.0.0</Version>
+    <Authors>Roxyz0501</Authors>
+    <PackageLicenseExpression>MIT</PackageLicenseExpression>
+    <RepoUrl>https://github.com/Roxyz0501/ChatVeil</RepoUrl>
+    <IconUrl>https://raw.githubusercontent.com/Roxyz0501/ChatVeil/main/ChatVeil/images/icon.png</IconUrl>
+    <NuGetAudit>false</NuGetAudit>
+  </PropertyGroup>
+  <ItemGroup>
+    <InternalsVisibleTo Include="ChatVeil.Tests" />
+    <EmbeddedResource Include="Locales.json" />
+    <None Include="../LICENSE" Link="LICENSE" CopyToOutputDirectory="PreserveNewest" />
+    <None Include="images/icon.png" CopyToOutputDirectory="PreserveNewest" />
+  </ItemGroup>
+</Project>

@@ -1,0 +1,22 @@
+{
+  "Author": "Roxyz0501",
+  "Name": "Chat Veil",
+  "InternalName": "ChatVeil",
+  "Punchline": "Read Dalamud and plugin chat in a separate, capture-excluded window.",
+  "Description": "Redirect identified Dalamud chat messages to a separate Windows log. Use /chatveil to toggle the log and /chatveil config for settings. Requires Windows 10 version 2004 or later in windowed or borderless mode. Some capture tools may ignore Windows exclusion.",
+  "AssemblyVersion": "1.0.0.0",
+  "DalamudApiLevel": 15,
+  "LoadRequiredState": 1,
+  "LoadSync": true,
+  "LoadPriority": 1,
+  "RepoUrl": "https://github.com/Roxyz0501/ChatVeil",
+  "IconUrl": "https://raw.githubusercontent.com/Roxyz0501/ChatVeil/main/ChatVeil/images/icon.png",
+  "ApplicableVersion": "any",
+  "Tags": [
+    "chat",
+    "plugin",
+    "log",
+    "screenshot",
+    "utility"
+  ]
+}

@@ -1,0 +1,6 @@
+**/bin/
+**/obj/
+artifacts/
+test-output/
+*.user
+imgui.ini
