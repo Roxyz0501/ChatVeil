@@ -13,6 +13,7 @@ public unsafe class Dummy : DispatchProxy
     public static List<ImFontPtr> Fonts = [];
     public static List<GCHandle> Pins = [];
     public static bool Gpose, Hidden;
+    public static int CatalogReads;
     public ImFontPtr Font;
     protected override object? Invoke(MethodInfo? method, object?[]? args)
     {
@@ -25,7 +26,8 @@ public unsafe class Dummy : DispatchProxy
             case "get_IsGPosing": return Gpose;
             case "get_GameUiHidden": return Hidden;
             case "get_ConfigFile": return new FileInfo(Path.Combine(CacheDirectory, "ChatVeil.json"));
-            case "Print": case "PrintError": case "SavePluginConfig": case "get_InstalledPlugins":
+            case "get_InstalledPlugins": CatalogReads++; return Array.Empty<Dalamud.Plugin.IExposedPlugin>();
+            case "Print": case "PrintError": case "SavePluginConfig":
                 throw new InvalidOperationException("Unexpected call " + method.Name);
             case "AddHandler": return Commands.TryAdd((string)args![0]!, (CommandInfo)args[1]!);
             case "RemoveHandler": return Commands.Remove((string)args![0]!);

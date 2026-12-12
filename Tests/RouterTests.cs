@@ -57,22 +57,23 @@ internal static class RouterTests
         item.Text = "reused";
         entry.Queue(new Message("ready") { OriginalSender = "Sender" });
         var snapshot = router.Snapshot();
-        Check(snapshot[0] == "00:00:00  untagged ログ" && snapshot[1] == "00:00:00  <Sender> ready", "Text, ordering and sender");
+        Check(snapshot[0] == new LogLine("00:00:00", null, "untagged ログ", true) &&
+            snapshot[1] == new LogLine("00:00:00", null, "<Sender> ready"), "Text, ordering, severity and sender");
         Check(ReferenceEquals(snapshot[0], router.Snapshot()[0]), "Reuse line references");
-        snapshot[0] = "outside";
-        Check(router.Snapshot()[0] != "outside", "Snapshots cannot mutate the log");
+        snapshot[0] = new LogLine("", null, "outside");
+        Check(router.Snapshot()[0].Text != "outside", "Snapshots cannot mutate the log");
         var bounded = new Message(new string('x', 4094) + "🐈more");
         entry.Queue(bounded);
-        var truncated = router.Snapshot()[^1];
-        Check(bounded.IsHandled && truncated.Length <= 4106 && truncated.EndsWith("x…", StringComparison.Ordinal), "Unicode-safe length cap");
+        var truncated = router.Snapshot()[^1].Text;
+        Check(bounded.IsHandled && truncated.Length <= 4096 && truncated.EndsWith("x…", StringComparison.Ordinal), "Unicode-safe length cap");
         router.Clear();
         var revision = router.Revision;
         router.Clear();
         Check(router.Count == 0 && router.Revision == revision, "No unnecessary clear refresh");
         for (var i = 0; i <= 500; i++) entry.Queue(new Message($"item {i}"));
         snapshot = router.Snapshot();
-        Check(snapshot.Length == 500 && snapshot[0].EndsWith("item 1", StringComparison.Ordinal)
-            && snapshot[^1].EndsWith("item 500", StringComparison.Ordinal), "Rolling history limit");
+        Check(snapshot.Length == 500 && snapshot[0].Text.EndsWith("item 1", StringComparison.Ordinal)
+            && snapshot[^1].Text.EndsWith("item 500", StringComparison.Ordinal), "Rolling history limit");
 
         var malformed = new Message("invalid") { FailReading = true };
         entry.Queue(malformed);
@@ -88,6 +89,11 @@ internal static class RouterTests
         router.Retry();
         entry.Queue(tagged);
         Check(tagged.IsHandled && !router.Stopped, "Explicit retry resumes routing");
+        Check(router.Snapshot()[^1].Source == "Dalamud" && router.Snapshot()[^1].Text == "game echo",
+            "The same tag on real queue traffic is split from the body");
+        router.SetNames(new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase) { ["TargetLedger"] = "Target Ledger" });
+        entry.Queue(new Message("[TargetLedger] active"));
+        Check(router.Snapshot()[^1] == new LogLine("00:00:06", "Target Ledger", "active"), "Plugin alias");
         router.Clear();
         Parallel.For(0, 64, i =>
         {

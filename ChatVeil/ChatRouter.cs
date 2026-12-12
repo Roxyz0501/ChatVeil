@@ -9,12 +9,15 @@ using Dalamud.Plugin.Services;
 
 namespace ChatVeil;
 
+internal sealed record LogLine(string Time, string? Source, string Text, bool IsError = false);
+
 internal sealed class ChatRouter : IDisposable
 {
     private const int Capacity = 500;
     private const int FailureLimit = 3;
     private readonly object gate = new();
-    private readonly Queue<string> lines = new(Capacity);
+    private readonly Queue<LogLine> lines = new(Capacity);
+    private IReadOnlyDictionary<string, string> names = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase);
     private readonly MethodInfo? dispatch;
     private readonly MethodInfo? drain;
     private readonly TimeProvider clock;
@@ -53,7 +56,12 @@ internal sealed class ChatRouter : IDisposable
     public int Count { get { lock (gate) return lines.Count; } }
     public long Revision => Interlocked.Read(ref revision);
 
-    public string[] Snapshot()
+    public void SetNames(IReadOnlyDictionary<string, string> snapshot)
+    {
+        lock (gate) if (!disposed) names = snapshot;
+    }
+
+    public LogLine[] Snapshot()
     {
         lock (gate) return lines.ToArray();
     }
@@ -93,8 +101,11 @@ internal sealed class ChatRouter : IDisposable
                 if (string.IsNullOrWhiteSpace(text)) return;
 
                 var name = Limit(sender.ExtractText(), 128);
-                var prefix = string.IsNullOrWhiteSpace(name) ? "" : $"<{name}> ";
-                var line = string.Create(CultureInfo.InvariantCulture, $"{clock.GetLocalNow():HH:mm:ss}  {prefix}{text}");
+                var (source, content) = MessageSource.Identify(text, name, body, names);
+                if (!string.IsNullOrWhiteSpace(name) && !string.Equals(name, source, StringComparison.OrdinalIgnoreCase))
+                    content = $"<{name}> {content}";
+                var line = new LogLine(clock.GetLocalNow().ToString("HH:mm:ss", CultureInfo.InvariantCulture),
+                    source, content, message.LogKind == Dalamud.Game.Text.XivChatType.Urgent);
                 if (lines.Count == Capacity) lines.Dequeue();
                 lines.Enqueue(line);
                 Interlocked.Increment(ref revision);

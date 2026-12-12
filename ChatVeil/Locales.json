@@ -53,8 +53,8 @@
     "/chatveil 切换日志显示。/chatveil config 打开设置，/chatveil show 显示日志，/chatveil hide 隐藏日志，/chatveil clear 清空记录。",
     "/chatveil 切換紀錄顯示。/chatveil config 開啟設定，/chatveil show 顯示紀錄，/chatveil hide 隱藏紀錄，/chatveil clear 清除紀錄。"
   ],
-  "Enabled": ["Dalamudとプラグインの通知を専用ログに移す", "Redirect Dalamud and plugin messages", "Dalamud- und Plugin-Nachrichten umleiten", "Rediriger les messages de Dalamud et des plugins", "Dalamud 및 플러그인 메시지를 별도 로그로 보내기", "将 Dalamud 和插件消息转到独立日志", "將 Dalamud 和外掛訊息轉到獨立紀錄視窗"],
-  "AutoShow": ["ログイン時にログの別ウィンドウを開く", "Open the log window on login", "Protokollfenster beim Einloggen öffnen", "Ouvrir le journal à la connexion", "로그인 시 별도 로그 창 열기", "登录时打开独立日志窗口", "登入時開啟獨立紀錄視窗"],
+  "Enabled": ["Dalamudとプラグインの通知を専用ログに移す", "Redirect Dalamud and plugin messages", "Dalamud- und Plugin-Nachrichten umleiten", "Rediriger les messages de Dalamud et des plugins", "Dalamud 및 플러그인 메시지를 전용 로그로 보내기", "将 Dalamud 和插件消息转到专用日志", "將 Dalamud 和外掛訊息轉到專用紀錄"],
+  "AutoShow": ["ログイン時にログを表示する", "Show log on login", "Protokoll beim Einloggen anzeigen", "Afficher le journal à la connexion", "로그인 시 로그 표시", "登录时显示日志", "登入時顯示紀錄"],
   "FontSize": ["文字サイズ", "Text size", "Schriftgröße", "Taille du texte", "글자 크기", "字号", "文字大小"],
   "Show": ["ログを開く", "Open log", "Protokoll öffnen", "Ouvrir le journal", "로그 열기", "打开日志", "開啟紀錄"],
   "Hide": ["ログを隠す", "Hide log", "Protokoll ausblenden", "Masquer le journal", "로그 숨기기", "隐藏日志", "隱藏紀錄"],
@@ -63,22 +63,22 @@
   "Count": ["保持中のメッセージ数", "Messages retained", "Gespeicherte Nachrichten", "Messages conservés", "보관 중인 메시지 수", "保留的消息数", "保留的訊息數"],
   "Empty": ["メッセージはまだありません。", "No messages yet.", "Noch keine Nachrichten.", "Aucun message pour le moment.", "아직 메시지가 없습니다.", "暂无消息。", "尚無訊息。"],
   "Scope": [
-    "有効中にDalamudのチャットAPIから届いたメッセージだけを移します。判別できないものはゲーム内チャットに残ります。直近500件をメモリに保持し、ログアウト時に消去します。リンクは文字のみ表示します。",
-    "Only messages sent through the Dalamud chat API while redirection is on are moved. Unrecognized messages stay in game chat. The last 500 messages stay in memory until logout. Links appear as plain text.",
-    "Bei aktiver Umleitung werden nur Nachrichten der Dalamud-Chat-API erfasst. Unerkannte Nachrichten bleiben im Spielchat. Die letzten 500 Nachrichten bleiben bis zum Ausloggen im Arbeitsspeicher. Links erscheinen als Text.",
-    "Seuls les messages envoyés via l’API de discussion de Dalamud pendant la redirection sont déplacés. Les autres restent dans le chat du jeu. Les 500 derniers messages restent en mémoire jusqu’à la déconnexion. Les liens sont affichés en texte simple.",
-    "기능이 켜진 동안 Dalamud 채팅 API로 전송된 메시지만 옮깁니다. 구분할 수 없는 메시지는 게임 채팅에 남습니다. 최근 500건을 메모리에 보관하고 로그아웃할 때 지웁니다. 링크는 텍스트로만 표시됩니다.",
-    "仅转移启用期间通过 Dalamud 聊天 API 发送的消息。无法识别的消息仍留在游戏聊天中。最近 500 条消息保存在内存中，退出登录时清空。链接仅显示为文本。",
-    "僅轉移啟用期間透過 Dalamud 聊天 API 傳送的訊息。無法辨識的訊息仍留在遊戲聊天中。最近 500 則訊息保留在記憶體，登出時清除。連結僅顯示為文字。"
+    "有効中にDalamudのチャットAPIを経由したと確認できる通知だけを移します。ほかのメッセージはゲーム内チャットに残ります。直近500件をメモリに保持し、ログアウト時に消去します。リンクは文字のみ表示します。",
+    "Only messages verified as coming through the Dalamud chat API while redirection is on are moved. Others stay in game chat. The last 500 messages stay in memory until logout. Links appear as plain text.",
+    "Bei aktiver Umleitung werden nur Nachrichten verschoben, die nachweislich über die Dalamud-Chat-API kommen. Alle anderen bleiben im Spielchat. Die letzten 500 Nachrichten bleiben bis zum Ausloggen im Arbeitsspeicher. Links erscheinen als Text.",
+    "Seuls les messages identifiés comme transmis via l’API de discussion de Dalamud pendant la redirection sont déplacés. Les autres restent dans le chat du jeu. Les 500 derniers messages restent en mémoire jusqu’à la déconnexion. Les liens sont affichés en texte simple.",
+    "기능이 켜진 동안 Dalamud 채팅 API를 통해 전송된 것으로 확인된 메시지만 옮깁니다. 나머지는 게임 채팅에 남습니다. 최근 500건을 메모리에 보관하고 로그아웃할 때 지웁니다. 링크는 텍스트로만 표시됩니다.",
+    "仅转移启用期间确认通过 Dalamud 聊天 API 发送的消息。其他消息仍留在游戏聊天中。最近 500 条消息保存在内存中，退出登录时清空。链接仅显示为文本。",
+    "僅轉移啟用期間確認透過 Dalamud 聊天 API 傳送的訊息。其他訊息仍留在遊戲聊天中。最近 500 則訊息保留在記憶體，登出時清除。連結僅顯示為文字。"
   ],
   "Capture": [
-    "ウィンドウモードと仮想フルスクリーンモードでは別窓に表示し、Windowsにキャプチャからの除外を要求します。外部ツールで撮影するときは、先に /chatveil hide で隠してください。/chatveil で再表示できます。",
-    "In windowed or borderless mode the log opens in a separate window and asks Windows to exclude it from capture. Before using an external capture tool, run /chatveil hide. Use /chatveil to reopen.",
-    "Im Fenstermodus mit oder ohne Rahmen erscheint das Protokoll in einem eigenen Fenster. Windows wird gebeten, es von Aufnahmen auszuschließen. Vor externen Aufnahmen mit /chatveil hide ausblenden und mit /chatveil wieder öffnen.",
-    "En mode fenêtré avec ou sans bordures, le journal s’ouvre dans une fenêtre distincte. Le plugin demande à Windows de l’exclure des captures. Avant une capture externe, masquez le journal avec /chatveil hide. Rouvrez-le avec /chatveil.",
-    "창 모드나 테두리 없는 창 모드에서 별도 창을 열고 Windows에 캡처 제외를 요청합니다. 외부 도구로 캡처하기 전에 /chatveil hide 명령으로 숨기세요. /chatveil 명령으로 다시 열 수 있습니다.",
-    "在窗口或无边框模式下，日志显示在独立窗口中，插件会请求 Windows 将其排除在截图之外。使用外部工具截图前请先输入 /chatveil hide 隐藏窗口，输入 /chatveil 可重新打开。",
-    "在視窗或無邊框模式下，紀錄會顯示在獨立視窗中，外掛會要求 Windows 在擷取畫面時排除該視窗。使用外部工具擷取前請先輸入 /chatveil hide 隱藏視窗，輸入 /chatveil 可重新開啟。"
+    "ログはDalamudでゲーム画面に重ねて表示します。UI非表示中、グループポーズ中、ゲーム内の撮影要求を検知したときは隠します。外部ツールでは写ることがあるため、撮影前に /chatveil hide で隠し、撮影後に /chatveil で戻してください。",
+    "The in-game Dalamud overlay hides with the game UI, in Group Pose and when it detects an in-game screenshot request. External tools may capture it. Use /chatveil hide before capture and /chatveil to reopen.",
+    "Das Dalamud-Overlay im Spiel wird bei ausgeblendeter UI, in der Gruppenpose und bei erkannter Screenshot-Anfrage des Spiels ausgeblendet. Externe Tools können es erfassen. Vorher mit /chatveil hide ausblenden und mit /chatveil wieder öffnen.",
+    "La fenêtre Dalamud en jeu se masque avec l’interface, en pose de groupe et à la détection d’une demande de capture du jeu. Les outils externes peuvent l’enregistrer. Masquez-la avant la capture avec /chatveil hide et rouvrez-la avec /chatveil.",
+    "게임 내 Dalamud 오버레이는 UI를 숨기거나 단체 자세를 사용하거나 게임 내 스크린샷 요청이 감지되면 숨겨집니다. 외부 도구에는 찍힐 수 있으니 촬영 전 /chatveil hide 로 숨기고 촬영 후 /chatveil 로 다시 여세요.",
+    "日志通过 Dalamud 叠加在游戏画面上。隐藏界面时、集体动作模式下或检测到游戏内截图请求时会自动隐藏。外部工具仍可能截到日志，请先用 /chatveil hide 隐藏，截图后用 /chatveil 重新显示。",
+    "紀錄透過 Dalamud 疊加在遊戲畫面上。隱藏介面時、集體動作模式下或偵測到遊戲內截圖要求時會自動隱藏。外部工具仍可能擷取到紀錄，請先用 /chatveil hide 隱藏，截圖後用 /chatveil 重新顯示。"
   ],
   "Unsupported": [
     "Dalamudの出力経路を確認できません。メッセージはゲーム内チャットに残ります。",
@@ -98,16 +98,20 @@
     "因多次出错已暂停转移消息。请选择“重试”以恢复。",
     "因多次發生錯誤已暫停轉移訊息。請選取「重試」以恢復。"
   ],
-  "WindowFailed": [
-    "キャプチャから除外できないため、ログの別窓を開けません。ログはメモリに残っています。Windows 10 バージョン2004以降またはWindows 11で再試行してください。",
-    "Could not open the log with capture exclusion. Messages remain in memory. Retry on Windows 10 version 2004 or later, or Windows 11.",
-    "Das Protokollfenster konnte nicht von Aufnahmen ausgeschlossen werden und bleibt geschlossen. Nachrichten bleiben im Arbeitsspeicher. Unter Windows 10 ab Version 2004 oder Windows 11 erneut versuchen.",
-    "Impossible d’ouvrir le journal en l’excluant des captures. Les messages restent en mémoire. Réessayez sous Windows 10 version 2004 ou ultérieure, ou sous Windows 11.",
-    "캡처 제외를 적용할 수 없어 로그 창을 열지 못했습니다. 메시지는 메모리에 남아 있습니다. Windows 10 버전 2004 이상 또는 Windows 11에서 다시 시도하세요.",
-    "无法在排除截图的情况下打开日志窗口。消息仍保留在内存中。请在 Windows 10 版本 2004 或更高版本或 Windows 11 上重试。",
-    "無法在排除畫面擷取的情況下開啟紀錄視窗。訊息仍保留在記憶體中。請在 Windows 10 版本 2004 以上或 Windows 11 重試。"
+  "Unknown": ["不明", "Unknown", "Unbekannt", "Inconnu", "알 수 없음", "未知", "未知"],
+  "SourceHelp": [
+    "発言元の表示には埋め込みのプラグインリンクやメッセージのタグを使います。タグは送信側の自己申告です。判別できない場合は「不明」と表示します。",
+    "Source badges use embedded plugin links and message tags. Senders supply their own tags. Unidentified sources appear as Unknown.",
+    "Die Quelle wird anhand eingebetteter Plugin-Links und Nachrichten-Tags angezeigt. Die Tags stammen vom Absender. Nicht erkennbare Quellen erscheinen als „Unbekannt“.",
+    "La source affichée dépend des liens de plugins intégrés et des balises du message. L’expéditeur choisit ses balises. Si la source est indéterminée, la mention « Inconnu » apparaît.",
+    "메시지에 포함된 플러그인 링크와 태그로 출처를 표시합니다. 태그는 발신자가 직접 지정합니다. 출처가 불분명하면 ‘알 수 없음’으로 표시합니다.",
+    "来源标签依据消息中嵌入的插件链接和消息标签显示。消息标签由发送方自行填写。无法识别的来源显示为“未知”。",
+    "來源標籤依據訊息中內嵌的外掛連結和訊息標籤顯示。訊息標籤由傳送方自行填寫。無法辨識的來源顯示為「未知」。"
   ],
-  "Protected": ["Windowsのキャプチャ除外が有効です", "Windows capture exclusion is active", "Windows schließt das Fenster von Aufnahmen aus", "Exclusion des captures Windows activée", "Windows 캡처 제외 적용 중", "已启用 Windows 截图排除", "已啟用 Windows 畫面擷取排除"],
+  "Latest": ["最新へ", "Latest", "Zum Ende", "Dernier", "최신으로", "跳至最新", "跳至最新"],
+  "All": ["すべて", "All", "Alle", "Tout", "전체", "全部", "全部"],
+  "Source": ["発言元", "Source", "Quelle", "Source", "출처", "来源", "來源"],
+  "Live": ["ライブ", "Live", "Live", "En direct", "실시간", "实时", "即時"],
   "Title": ["プラグインログ", "Plugin log", "Plugin-Protokoll", "Journal des plugins", "플러그인 로그", "插件日志", "外掛紀錄"],
   "Active": ["振り分け中", "Redirection on", "Umleitung aktiv", "Redirection activée", "메시지 이동 켜짐", "已启用消息转移", "已啟用訊息轉移"],
   "Inactive": ["振り分けオフ", "Redirection off", "Umleitung aus", "Redirection désactivée", "메시지 이동 꺼짐", "已关闭消息转移", "已停用訊息轉移"]

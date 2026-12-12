@@ -21,9 +21,9 @@ internal static class LocaleTests
             "Recipient", "SupportButton", "ConfigSaveStopped", "ConfigRecovered", "ConfigDamaged",
             "ConfigSaveFailed", "ConfigUnsupported", "Command", "Enabled", "AutoShow", "FontSize",
             "Show", "Hide", "Clear", "Retry", "Count", "Empty", "Scope", "Capture", "Unsupported",
-            "Stopped", "WindowFailed", "Protected", "Title", "Active", "Inactive",
+            "Stopped", "Unknown", "SourceHelp", "Latest", "All", "Source", "Live", "Title", "Active", "Inactive",
         ];
-        Check(keys.All(Loc.Messages.ContainsKey), "Missing Chat Veil translation keys");
+        Check(keys.ToHashSet(StringComparer.Ordinal).SetEquals(Loc.Messages.Keys), "Chat Veil translation keys");
         Check(Loc.Codes.SequenceEqual(StandardPluginTabs.Languages.Select(entry => entry.Code)), "Language order");
         var glyphs = Loc.FontText.ToHashSet();
         foreach (var (key, row) in Loc.Messages)
@@ -48,7 +48,12 @@ internal static class LocaleTests
             Check(Loc.Get(code, "Recipient").Contains("Roxyz0501"), "Recipient " + code);
             foreach (string command in new[] { "config", "show", "hide", "clear" })
                 Check(Loc.Get(code, "Command").Contains("/chatveil " + command), "Command " + command);
-            Check(Loc.Get(code, "Capture").Contains("/chatveil hide"), "Capture help " + code);
+            var capture = Loc.Get(code, "Capture");
+            Check(capture.Contains("Dalamud") && capture.Contains("/chatveil hide")
+                && capture.LastIndexOf("/chatveil", StringComparison.Ordinal) > capture.IndexOf("/chatveil hide", StringComparison.Ordinal),
+                "Overlay and hide/reopen commands " + code);
+            Check(Loc.Get(code, "SourceHelp").Contains(Loc.Get(code, "Unknown")), "Unknown source badge " + code);
+            Check(Loc.Get(code, "Scope").Contains("500"), "History limit " + code);
         }
 
         Check(Loc.Get("de", "_Debug") == "_Debug", "Missing resource fallback");

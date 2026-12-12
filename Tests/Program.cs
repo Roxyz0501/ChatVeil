@@ -27,7 +27,7 @@ internal static class Program
         var root = new DirectoryInfo(AppContext.BaseDirectory);
         while (root != null && !File.Exists(Path.Combine(root.FullName, "ChatVeil", "ChatVeil.csproj"))) root = root.Parent;
         var output = Directory.CreateDirectory(Path.Combine(root!.FullName, "test-output")).FullName;
-        Console.WriteLine($"Window checks: {WindowTests.Run(output)}");
+        Console.WriteLine($"Source checks: {SourceTests.Run()}");
         Console.WriteLine($"UI checks: {UiTests.Run(output)}");
     }
 }

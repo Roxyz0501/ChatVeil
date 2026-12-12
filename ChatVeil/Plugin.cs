@@ -20,14 +20,17 @@ public sealed class Plugin : IDalamudPlugin
     private readonly IGameGui game;
     private readonly ConfigurationStore settings;
     private readonly ChatRouter router = new();
-    private readonly LogHost host;
+    private readonly LogOverlay overlay = new();
+    private readonly ScreenshotGuard shots = new();
+    private volatile bool namesDirty = true;
+    private long nextNames;
     private readonly CommandInfo commandInfo;
+    private readonly Action openSettings, clearLog;
     private readonly LocalizedFonts fonts;
     private readonly CancellationTokenRegistration shutdown, unloading;
     private readonly object lifecycle = new();
     private bool open, disposed, failureDisplayed;
     private volatile bool stopping;
-    private long nextRefresh;
     private string code = "en";
 
     public Plugin(IDalamudPluginInterface pi, ICommandManager commands, IFramework framework,
@@ -39,20 +42,22 @@ public sealed class Plugin : IDalamudPlugin
         this.chat = chat;
         this.client = client;
         this.game = game;
+        openSettings = OpenSettings;
+        clearLog = ClearLog;
         settings = new ConfigurationStore(pi.ConfigFile.FullName, (key, ex) => log.Warning(ex, "Chat Veil {Status}", key));
         ResolveSettings();
-        host = new LogHost(router);
         fonts = new LocalizedFonts(pi.UiBuilder.FontAtlas, []);
         commandInfo = new CommandInfo(OnCommand) { HelpMessage = T("Command") };
         if (!commands.AddHandler(Command, commandInfo))
         {
             fonts.Dispose();
-            host.Dispose();
+            overlay.Clear();
             router.Dispose();
             settings.Dispose();
             throw new InvalidOperationException("Chat Veil command already registered.");
         }
 
+        pi.ActivePluginsChanged += OnPluginsChanged;
         chat.CheckMessageHandled += router.OnMessage;
         framework.Update += Update;
         client.Login += Login;
@@ -83,15 +88,45 @@ public sealed class Plugin : IDalamudPlugin
     }
 
     private string T(string key) => Loc.Get(code, key);
-    private void OpenLog() => host.Request(true);
+    private void OpenLog() => overlay.Open = true;
     private void OpenSettings() => open = true;
-    private void Login() => host.Request(settings.Value.AutoShow);
+    private void Login() => overlay.Open = settings.Value.AutoShow;
     private void Logout(int _, int __)
     {
         open = false;
-        host.Request(false);
-        router.Clear();
+        overlay.Open = false;
+        ClearLog();
         settings.Flush();
+    }
+
+    private void ClearLog()
+    {
+        router.Clear();
+        overlay.Clear();
+    }
+
+    private void OnPluginsChanged(IActivePluginsChangedEventArgs _) => namesDirty = true;
+
+    private void RefreshNames()
+    {
+        // Only read local display names and identifiers. Coalesce installation bursts.
+        var now = Environment.TickCount64;
+        if (now < nextNames) return;
+        namesDirty = false;
+        nextNames = now + 1000;
+        try
+        {
+            var map = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase);
+            foreach (var p in pi.InstalledPlugins.Take(512))
+            {
+                var name = p.Name;
+                if (name is not { Length: > 0 and <= 64 } || name.Contains("##") || name.Any(char.IsControl)) continue;
+                map.TryAdd(name, name);
+                if (p.InternalName is { Length: > 0 and <= 64 } id) map.TryAdd(id, name);
+            }
+            router.SetNames(map);
+        }
+        catch (Exception) { /* Keep the last good aliases until the next plugin change. */ }
     }
 
     private void OnCommand(string _, string args)
@@ -99,10 +134,10 @@ public sealed class Plugin : IDalamudPlugin
         if (stopping) return;
         switch (args.Trim().ToLowerInvariant())
         {
-            case "": host.Request(!host.Requested); break;
+            case "": overlay.Open = !overlay.Open; break;
             case "show": OpenLog(); break;
-            case "hide": host.Request(false); open = false; break;
-            case "clear": router.Clear(); break;
+            case "hide": overlay.Open = false; open = false; break;
+            case "clear": ClearLog(); break;
             default: OpenSettings(); break;
         }
     }
@@ -111,20 +146,17 @@ public sealed class Plugin : IDalamudPlugin
     {
         if (stopping) return;
         settings.Tick();
-        var failed = host.Failed || router.Stopped || !router.Compatible || settings.Notice == "ConfigSaveStopped";
+        if (namesDirty) RefreshNames();
+        var failed = router.Stopped || !router.Compatible || settings.Notice == "ConfigSaveStopped";
         if (failed && !failureDisplayed) open = true;
         failureDisplayed = failed;
-        if (!host.Requested) return;
-        var now = Environment.TickCount64;
-        if (now < nextRefresh) return;
-        nextRefresh = now + 50;
-        host.Update(pi.UiBuilder.WindowHandlePtr, !game.GameUiHidden && !client.IsGPosing,
-            code, settings.Value.FontSize);
     }
 
     private void Draw()
     {
-        if (!open || stopping || game.GameUiHidden || client.IsGPosing) return;
+        if (stopping || (!open && !overlay.Open) || game.GameUiHidden || client.IsGPosing || shots.Hide()) return;
+        if (overlay.Open) overlay.Draw(router, fonts, code, settings.Value.FontSize, openSettings, clearLog);
+        if (!open) return;
         using var font = fonts.Push(code);
         ImGui.SetNextWindowSize(new Vector2(700, 430), ImGuiCond.FirstUseEver);
         ImGui.SetNextWindowSizeConstraints(new Vector2(480, 270), new Vector2(float.MaxValue));
@@ -151,19 +183,17 @@ public sealed class Plugin : IDalamudPlugin
         ImGui.SameLine(0, 20);
         ImGui.TextUnformatted($"{T("Count")}   {router.Count} / 500");
         ImGui.Spacing();
-        if (ImGui.Button(T(host.Requested ? "Hide" : "Show") + "###Toggle", new Vector2(220, 32)))
-            host.Request(!host.Requested);
+        if (ImGui.Button(T(overlay.Open ? "Hide" : "Show") + "###Toggle", new Vector2(220, 32)))
+            overlay.Open = !overlay.Open;
         ImGui.SameLine();
         ImGui.BeginDisabled(router.Count == 0);
-        if (ImGui.Button(T("Clear") + "###Clear", new Vector2(180, 32))) router.Clear();
+        if (ImGui.Button(T("Clear") + "###Clear", new Vector2(180, 32))) ClearLog();
         ImGui.EndDisabled();
 
-        if (host.Showing) ImGui.TextWrapped(T("Protected"));
-        if (host.Failed) ImGui.TextWrapped(T("WindowFailed"));
         if (router.Stopped) ImGui.TextWrapped(T("Stopped"));
         if (!router.Compatible) ImGui.TextWrapped(T("Unsupported"));
         if (settings.Notice.Length != 0) ImGui.TextWrapped(T(settings.Notice));
-        if (host.Failed || router.Stopped || settings.Notice is "ConfigSaveFailed" or "ConfigSaveStopped")
+        if (router.Stopped || settings.Notice is "ConfigSaveFailed" or "ConfigSaveStopped")
         {
             if (ImGui.Button(T("Retry") + "###Retry"))
             {
@@ -174,7 +204,6 @@ public sealed class Plugin : IDalamudPlugin
                     commandInfo.HelpMessage = T("Command");
                 }
                 router.Retry();
-                if (host.Failed) OpenLog();
             }
         }
 
@@ -199,6 +228,8 @@ public sealed class Plugin : IDalamudPlugin
         ImGui.Spacing();
         ImGui.TextWrapped(T("Scope"));
         ImGui.Spacing();
+        ImGui.TextWrapped(T("SourceHelp"));
+        ImGui.Spacing();
         ImGui.TextWrapped(T("Capture"));
     }
 
@@ -221,6 +252,7 @@ public sealed class Plugin : IDalamudPlugin
         {
             if (stopping) return;
             stopping = true;
+            pi.ActivePluginsChanged -= OnPluginsChanged;
             chat.CheckMessageHandled -= router.OnMessage;
             framework.Update -= Update;
             client.Login -= Login;
@@ -229,7 +261,7 @@ public sealed class Plugin : IDalamudPlugin
             pi.UiBuilder.OpenMainUi -= OpenLog;
             pi.UiBuilder.OpenConfigUi -= OpenSettings;
             commands.RemoveHandler(Command);
-            host.Dispose();
+            overlay.Clear();
             router.Dispose();
             settings.Dispose();
         }
