@@ -20,7 +20,8 @@ internal static class Loc
 
     public static string FontText => string.Concat(Messages.Values.SelectMany(row => row))
         + string.Concat(StandardPluginTabs.Languages.Select(lang => lang.SelfName))
-        + string.Concat(Codes.Select(StandardPluginInfo.Title));
+        + string.Concat(Codes.Select(StandardPluginInfo.Title))
+        + string.Concat(Codes.Select(Plugin.CommandTab.GetFontText));
 
     public static string Get(string? code, string key)
     {

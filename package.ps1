@@ -10,6 +10,10 @@ try {
 
     $build = Join-Path $PSScriptRoot 'ChatVeil/bin/Release'
     $manifest = Get-Content -LiteralPath (Join-Path $build 'ChatVeil.json') -Raw -Encoding UTF8 | ConvertFrom-Json
+    $source = Get-Content ChatVeil/ChatVeil.json -Raw -Encoding UTF8 | ConvertFrom-Json
+    foreach ($field in 'InternalName', 'AssemblyVersion', 'Punchline', 'Description') {
+        if (!$source.$field -or $manifest.$field -cne $source.$field) { throw "Listing mismatch: $field" }
+    }
     $version = [Reflection.AssemblyName]::GetAssemblyName((Join-Path $build 'ChatVeil.dll')).Version.ToString()
     if ($manifest.AssemblyVersion -ne $version -or $manifest.Author -ne 'Roxyz0501' -or
         $manifest.InternalName -ne 'ChatVeil' -or $manifest.DalamudApiLevel -ne 15 -or

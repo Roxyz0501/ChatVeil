@@ -8,6 +8,12 @@ using System.Drawing.Imaging;
 
 internal static unsafe class UiTests
 {
+    private static string? copied;
+
+    [System.Runtime.InteropServices.UnmanagedCallersOnly(CallConvs = [typeof(System.Runtime.CompilerServices.CallConvCdecl)])]
+    private static void Capture(void* data, byte* text) =>
+        copied = System.Runtime.InteropServices.Marshal.PtrToStringUTF8((nint)text);
+
     private static T Stub<T>() where T : class => DispatchProxy.Create<T, Dummy>();
     public static int Run(string output)
     {
@@ -21,6 +27,7 @@ internal static unsafe class UiTests
         ImGui.CreateContext();
         var io = ImGui.GetIO();
         io.IniFilename = null;
+        io.SetClipboardTextFn = (delegate* unmanaged[Cdecl]<void*, byte*, void>)&Capture;
         io.DisplaySize = new(1440, 900);
         io.DeltaTime = 1f / 60;
         io.ConfigInputTrickleEventQueue = false;
@@ -160,7 +167,31 @@ internal static unsafe class UiTests
             }
             typeof(Plugin).GetField("code", flags)!.SetValue(plugin, "ja");
             Frame(); Frame();
-            Click(134, 103); Snapshot("language");
+            Click(134, 103); Snapshot("commands");
+            string[] inputs = ["/chatveil", "/chatveil show", "/chatveil hide", "/chatveil config", "/chatveil clear"];
+            Seed(sample);
+            for (int i = 0; i < inputs.Length; i++)
+            {
+                copied = null;
+                Click(710, 150 + 21 * i);
+                Check(copied == inputs[i], "Clipboard mismatch: " + inputs[i]);
+                Check(!overlay.Open && Field<bool>("open") && router.Count == sample.Length, "Copy must not execute");
+            }
+            Command("clear");
+            var table = Plugin.CommandTab;
+            foreach (var language in Loc.Codes)
+            {
+                typeof(Plugin).GetField("code", flags)!.SetValue(plugin, language);
+                Frame(); Frame();
+                Snapshot("commands-" + language);
+                var headers = (string[])table.GetType().GetField("syntaxHeaders", flags)!.GetValue(table)!;
+                Check(headers.Length == 2 && headers[1].EndsWith(" 1"), "One subcommand column");
+                Check((string?)table.GetType().GetField("layoutLanguage", flags)!.GetValue(table) == language,
+                    "Command layout language " + language);
+            }
+            typeof(Plugin).GetField("code", flags)!.SetValue(plugin, "ja");
+            Frame(); Frame();
+            Click(205, 103); Snapshot("language");
             Click(270, 130);
             Snapshot("selector");
             Click(100, 180);
@@ -169,7 +200,7 @@ internal static unsafe class UiTests
             Click(270, 130);
             Click(100, 158);
             Check(settings.Value.Language == "ja", "Return to Japanese");
-            Click(195, 103); Snapshot("support");
+            Click(240, 103); Snapshot("support");
             Click(82, 103);
             for (int i = 0; i < 100; i++) { Frame(); Update(); }
             Check(settings.Writes == 0 && Dummy.CatalogReads == 1, "No settings writes or repeated scans on view");

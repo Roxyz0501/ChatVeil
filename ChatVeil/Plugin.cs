@@ -10,6 +10,23 @@ namespace ChatVeil;
 public sealed class Plugin : IDalamudPlugin
 {
     private const string Command = "/chatveil";
+    internal static readonly StandardPluginCommands CommandTab = new(
+        new PluginCommand(Command, new InfoText(
+            "Toggle the log.", "ログの表示を切り替えます。", "Blendet das Protokoll ein oder aus.",
+            "Affiche ou masque le journal.", "로그 표시를 전환합니다.", "切换日志显示。", "切換紀錄顯示。")),
+        new PluginCommand(Command, new InfoText(
+            "Show the log.", "ログを表示します。", "Zeigt das Protokoll an.",
+            "Affiche le journal.", "로그를 표시합니다.", "显示日志。", "顯示紀錄。"), ["show"]),
+        new PluginCommand(Command, new InfoText(
+            "Hide the log and settings.", "ログと設定画面を隠します。", "Blendet Protokoll und Einstellungen aus.",
+            "Masque le journal et les paramètres.", "로그와 설정 창을 숨깁니다.", "隐藏日志和设置窗口。", "隱藏紀錄和設定視窗。"), ["hide"]),
+        new PluginCommand(Command, new InfoText(
+            "Open settings.", "設定画面を開きます。", "Öffnet die Einstellungen.",
+            "Ouvre les paramètres.", "설정 창을 엽니다.", "打开设置。", "開啟設定。"), ["config"]),
+        new PluginCommand(Command, new InfoText(
+            "Clear all log entries.", "ログの履歴をすべて消去します。", "Löscht alle Protokolleinträge.",
+            "Efface tout le journal.", "로그 기록을 모두 지웁니다.", "清空全部日志记录。", "清除所有紀錄。"), ["clear"]));
+
     private static readonly PluginDependency[] Dependencies = [];
     private readonly StandardPluginInfo info = new(Dependencies);
     private readonly IDalamudPluginInterface pi;
@@ -138,6 +155,7 @@ public sealed class Plugin : IDalamudPlugin
             case "show": OpenLog(); break;
             case "hide": overlay.Open = false; open = false; break;
             case "clear": ClearLog(); break;
+            case "config":
             default: OpenSettings(); break;
         }
     }
@@ -166,7 +184,8 @@ public sealed class Plugin : IDalamudPlugin
             {
                 StandardPluginTabs.DrawStandardTrailingTabs(T("Settings"), "Settings", DrawSettings,
                     T("Language"), DrawLanguage, T("Support"), DrawSupport,
-                    StandardPluginInfo.Title(code), Dependencies.Length > 0 ? DrawInfo : null);
+                    StandardPluginInfo.Title(code), Dependencies.Length > 0 ? DrawInfo : null,
+                    commandsLabel: StandardPluginCommands.Title(code), drawCommands: () => CommandTab.Draw(code));
                 ImGui.EndTabBar();
             }
         }
